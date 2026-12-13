@@ -3,6 +3,8 @@ from tempfile import TemporaryDirectory
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from analyzers.bandit_analyzer import scan_file
 from review_engine.patch_generator import generate_and_validate_patch
@@ -16,6 +18,12 @@ from verification.finding_verifier import verify_finding
 
 # Create the FastAPI application with a title shown in the API documentation.
 app = FastAPI(title="CodeRed API")
+FRONTEND_DIRECTORY = Path(__file__).resolve().parent.parent / "frontend"
+app.mount(
+    "/assets",
+    StaticFiles(directory=FRONTEND_DIRECTORY / "assets"),
+    name="frontend-assets",
+)
 
 
 class CodeRequest(BaseModel):
@@ -76,6 +84,11 @@ def analyze_source(source_code):
 def read_root():
     # This endpoint confirms that the API is running.
     return {"message": "CodeRed API is running"}
+
+
+@app.get("/dashboard", include_in_schema=False)
+def read_dashboard():
+    return FileResponse(FRONTEND_DIRECTORY / "index.html")
 
 
 @app.get("/health")

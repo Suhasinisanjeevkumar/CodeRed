@@ -9,6 +9,8 @@ scenarios, and a Markdown report.
 
 - `GET /` confirms that the API is running.
 - `GET /health` returns a basic health status.
+- `GET /dashboard` serves the responsive browser dashboard; its local
+  assets are available below `/assets`.
 - `POST /analyze` accepts `{"code": "<Python source>"}` and returns its
   analysis under the `analysis` response field.
 - Bandit runs as a subprocess with JSON output, no shell, and a 30-second
@@ -45,7 +47,9 @@ From the project directory:
 python -m uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` to try the API. Example request:
+Open `http://127.0.0.1:8000/dashboard` for the dashboard or
+`http://127.0.0.1:8000/docs` to try the API directly. The dashboard sends
+source to the same-origin `/analyze` endpoint. Example request:
 
 ```json
 {
@@ -80,5 +84,5 @@ python -m pytest -q
 - The service has no authentication, rate limiting, or deployment isolation
   configuration. Treat it as a local-development MVP, not an internet-facing
   service.
-- GitHub integration, CI/CD, frontend, PDF reports, and non-Python languages
-  are not implemented.
+- GitHub integration, CI/CD, PDF reports, and non-Python languages are not
+  implemented.

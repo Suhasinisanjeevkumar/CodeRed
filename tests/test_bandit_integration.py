@@ -1,9 +1,18 @@
 from unittest.mock import patch
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
-from app.main import CodeRequest, analyze_code, analyze_source
+from app.main import (
+    FRONTEND_DIRECTORY,
+    CodeRequest,
+    analyze_code,
+    analyze_source,
+    app,
+    read_dashboard,
+    read_root,
+)
 
 
 def bandit_result(findings=None, error=None):
@@ -130,6 +139,26 @@ def test_analyze_endpoint_preserves_response_and_adds_report():
 def test_analyze_endpoint_rejects_empty_source():
     with pytest.raises(ValidationError):
         CodeRequest(code="")
+
+
+def test_dashboard_assets_are_served_without_changing_existing_root_api():
+    root_response = read_root()
+    dashboard_response = read_dashboard()
+    static_mount = next(
+        route for route in app.routes
+        if getattr(route, "name", None) == "frontend-assets"
+    )
+
+    assert root_response == {"message": "CodeRed API is running"}
+    assert Path(dashboard_response.path) == FRONTEND_DIRECTORY / "index.html"
+    assert "CodeRed — Python Security Review" in (
+        FRONTEND_DIRECTORY / "index.html"
+    ).read_text(encoding="utf-8")
+    assert static_mount.path == "/assets"
+    assert (FRONTEND_DIRECTORY / "assets" / "styles.css").is_file()
+    assert ".app-shell" in (
+        FRONTEND_DIRECTORY / "assets" / "styles.css"
+    ).read_text(encoding="utf-8")
 
 
 def test_full_analysis_scans_but_does_not_execute_submitted_source():

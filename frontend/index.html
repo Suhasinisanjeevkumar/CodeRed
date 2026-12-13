@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="description" content="CodeRed Python security code review dashboard">
+  <title>CodeRed — Python Security Review</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/dashboard" aria-label="CodeRed dashboard">
+        <span class="brand-mark" aria-hidden="true">CR</span>
+        <span class="brand-copy">
+          <strong>CodeRed</strong>
+          <small>SECURITY REVIEW</small>
+        </span>
+      </a>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#analyze"><span aria-hidden="true">⌘</span> Analyze code</a>
+        <a class="nav-link" href="#findings"><span aria-hidden="true">◈</span> Findings</a>
+        <a class="nav-link" href="#security-report"><span aria-hidden="true">▤</span> Security report</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <div><strong>Local analysis</strong><small>Connected to CodeRed API</small></div>
+      </div>
+      <div class="sidebar-footer">Python security, made reviewable.</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="breadcrumb-separator">/</span><strong>Python review</strong></div>
+        <a class="api-link" href="/docs" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="page-heading" id="analyze">
+        <div>
+          <p class="eyebrow">STATIC ANALYSIS · AST VERIFICATION</p>
+          <h1>Review your Python code</h1>
+          <p class="subheading">Find security issues, understand the evidence, and review suggested next steps.</p>
+        </div>
+        <div class="scan-engine"><span class="engine-icon">⌬</span><span><strong>Bandit + AST</strong><small>Independent verification</small></span></div>
+      </section>
+
+      <section class="editor-card panel" aria-labelledby="editor-title">
+        <div class="panel-heading editor-heading">
+          <div class="panel-title">
+            <span class="step-number">01</span>
+            <div><h2 id="editor-title">Source code</h2><p>Paste Python code or choose a .py file. Your original source is never modified.</p></div>
+          </div>
+          <label class="upload-button" for="file-input" tabindex="0" role="button"><span aria-hidden="true">↑</span> Upload .py file</label>
+          <input id="file-input" type="file" accept=".py,text/x-python,text/plain" hidden>
+        </div>
+        <div class="editor-toolbar">
+          <div class="file-tab"><span class="python-icon">Py</span><span id="file-label">submitted_code.py</span><span class="file-dot" aria-hidden="true"></span></div>
+          <span class="editor-language">Python 3</span>
+        </div>
+        <div class="editor-wrap">
+          <pre class="line-numbers" id="line-numbers" aria-hidden="true">1</pre>
+          <textarea id="code-input" aria-label="Python source code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="# Paste Python source code here
+#
+# CodeRed will send this source to the local /analyze API.
+# Submitted code is analyzed, never executed."></textarea>
+        </div>
+        <div class="editor-footer">
+          <span id="input-hint">Python source stays in this review session.</span>
+          <span id="line-count">0 lines</span>
+        </div>
+        <div class="analyze-row">
+          <span class="privacy-note"><span aria-hidden="true">⌑</span> Analysis runs through your configured CodeRed backend.</span>
+          <button class="primary-button" id="analyze-button" type="button"><span class="button-label">Analyze code</span><span class="button-arrow" aria-hidden="true">→</span></button>
+        </div>
+        <div class="request-error" id="request-error" role="alert" hidden></div>
+      </section>
+
+      <section class="results-section" id="findings" aria-live="polite">
+        <div class="results-heading">
+          <div><p class="eyebrow">ANALYSIS OUTPUT</p><h2>Review results</h2></div>
+          <span class="scan-state idle" id="scan-state"><span class="state-dot"></span> Awaiting analysis</span>
+        </div>
+        <div class="summary-grid" id="summary-grid">
+          <article class="summary-card"><span class="summary-label">Total findings</span><strong id="total-findings">—</strong><span class="summary-foot">From latest API response</span></article>
+          <article class="summary-card"><span class="summary-label">Critical severity</span><strong id="critical-count">—</strong><span class="summary-foot"><span class="mini-dot critical"></span> Highest priority</span></article>
+          <article class="summary-card"><span class="summary-label">High severity</span><strong id="high-count">—</strong><span class="summary-foot"><span class="mini-dot high"></span> Immediate review</span></article>
+          <article class="summary-card"><span class="summary-label">Medium severity</span><strong id="medium-count">—</strong><span class="summary-foot"><span class="mini-dot medium"></span> Review recommended</span></article>
+          <article class="summary-card"><span class="summary-label">Low severity</span><strong id="low-count">—</strong><span class="summary-foot"><span class="mini-dot low"></span> Review when practical</span></article>
+          <article class="summary-card"><span class="summary-label">Info severity</span><strong id="info-count">—</strong><span class="summary-foot"><span class="mini-dot info"></span> Informational</span></article>
+          <article class="summary-card"><span class="summary-label">Verified</span><strong id="verified-count">—</strong><span class="summary-foot">AST evidence confirmed</span></article>
+        </div>
+
+        <div class="results-layout">
+          <section class="findings-card panel">
+            <div class="panel-heading compact-heading">
+              <div><h3>Findings</h3><p id="findings-caption">Run an analysis to view findings.</p></div>
+              <span class="finding-count" id="finding-count">—</span>
+            </div>
+            <div class="findings-list" id="findings-list">
+              <div class="empty-state" id="findings-empty">
+                <span class="empty-icon" aria-hidden="true">⌕</span>
+                <strong>No analysis yet</strong>
+                <span>Submit Python source to see actual findings from the API.</span>
+              </div>
+            </div>
+          </section>
+          <section class="detail-card panel" id="finding-detail" aria-live="polite">
+            <div class="detail-placeholder" id="detail-placeholder">
+              <span class="detail-placeholder-icon" aria-hidden="true">◈</span>
+              <strong>Finding details</strong>
+              <span>Select a finding to inspect its evidence and suggestions.</span>
+            </div>
+            <div id="detail-content" hidden></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="report-section panel" id="security-report">
+        <div class="panel-heading report-heading">
+          <div class="panel-title">
+            <span class="step-number">02</span>
+            <div><h2>Security review report</h2><p>Markdown generated by the backend. Suggested tests are not executed.</p></div>
+          </div>
+          <button class="secondary-button" id="download-report" type="button" disabled><span aria-hidden="true">↓</span> Download .md</button>
+        </div>
+        <pre class="report-content" id="report-content"><code id="report-markdown">Run an analysis to receive the Markdown report from the CodeRed API.</code></pre>
+      </section>
+
+      <footer class="page-footer"><span>CodeRed · Python Security Code Review Tool</span><span>Review findings and suggestions before acting.</span></footer>
+    </main>
+  </div>
+</body>
+</html>
